@@ -20,13 +20,14 @@ function App() {
     input.value = "";
     if (characters.length < 2) return setError("しゃしんは2まいいじょう えらんでね");
     setError("");
-    setTheme({ characters });
+    setTheme({ characters, isPhoto: true });
   }
 
   if (theme) {
     return (
       <Game
         key={round}
+        isPhoto={theme.isPhoto}
         characters={theme.characters}
         pairs={pairs}
         players={players}
@@ -76,7 +77,7 @@ function message(players, [fox, rabbit], tries) {
   return fox > rabbit ? "🦊 きつねの かち！" : "🐰 うさぎの かち！";
 }
 
-function Game({ characters, pairs, players, onAgain, onBack }) {
+function Game({ isPhoto, characters, pairs, players, onAgain, onBack }) {
   const { deck, open, done, turn, score, tries, flip, finished } = useMemoryGame(characters, pairs, players);
   // done は2まいずつ増えるので、1まいおきに取れば見つけた順の一覧になる
   const found = done.filter((_, i) => i % 2 === 0).map((i) => deck[i]);
@@ -94,6 +95,11 @@ function Game({ characters, pairs, players, onAgain, onBack }) {
         </span>
         <button className={styles.pill} onClick={onAgain} aria-label="もういちど">🔁</button>
       </div>
+      {isPhoto && (
+        <p className={styles.notice}>
+          📷 写真はこのブラウザ上だけで使います。アップロードも保存もしません。
+        </p>
+      )}
       <div className={styles.board}>
         {deck.map((c, i) => {
           const matched = done.includes(i);

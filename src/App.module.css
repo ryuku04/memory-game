@@ -142,3 +142,4 @@
 @keyframes hop { from { transform: translateY(-40px) scale(1.6); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .playing { background: linear-gradient(#0b1d33, #12383a 70%, #1c4a34); }
+.notice { margin: 0; max-width: 460px; padding: 8px 12px; border-radius: 12px; background: #ffffff1c; font-size: 14px; text-align: center; }
