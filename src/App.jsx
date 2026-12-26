@@ -13,6 +13,7 @@ function App() {
   const [players, setPlayers] = useState(1);
   const [round, setRound] = useState(0);
   const [error, setError] = useState("");
+  const [askPhoto, setAskPhoto] = useState(false);
 
   async function handlePhotos(e) {
     const input = e.target;
@@ -20,14 +21,14 @@ function App() {
     input.value = "";
     if (characters.length < 2) return setError("しゃしんは2まいいじょう えらんでね");
     setError("");
-    setTheme({ characters, isPhoto: true });
+    setAskPhoto(false);
+    setTheme({ characters });
   }
 
   if (theme) {
     return (
       <Game
         key={round}
-        isPhoto={theme.isPhoto}
         characters={theme.characters}
         pairs={pairs}
         players={players}
@@ -52,12 +53,27 @@ function App() {
             {p.name}
           </button>
         ))}
-        <label className={styles.theme}>
+        <button className={styles.theme} onClick={() => { setError(""); setAskPhoto(true); }}>
           <span>📷</span>しゃしん
-          <input className={styles.file} type="file" accept="image/*" multiple onChange={handlePhotos} />
-        </label>
+        </button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {askPhoto && (
+        <div className={styles.overlay}>
+          <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="photoNote">
+            <p id="photoNote">
+              📷 えらんだ写真は、このブラウザ上だけで使います。
+              <br />
+              アップロードも保存もしません。
+            </p>
+            <label className={`${styles.pill} ${styles.primary}`}>
+              写真をえらぶ（2〜8まい）
+              <input className={styles.file} type="file" accept="image/*" multiple onChange={handlePhotos} />
+            </label>
+            {error && <p role="alert">{error}</p>}
+            <button className={styles.pill} onClick={() => setAskPhoto(false)}>やめる</button>
+          </div>
+        </div>
+      )}
       <div className={styles.toggles}>
         {/* 1つのボタンを押すたびに切り替える */}
         <button className={styles.pill} onClick={() => setPairs(SIZES[(SIZES.indexOf(pairs) + 1) % SIZES.length])}>
@@ -77,7 +93,7 @@ function message(players, [fox, rabbit], tries) {
   return fox > rabbit ? "🦊 きつねの かち！" : "🐰 うさぎの かち！";
 }
 
-function Game({ isPhoto, characters, pairs, players, onAgain, onBack }) {
+function Game({ characters, pairs, players, onAgain, onBack }) {
   const { deck, open, done, turn, score, tries, flip, finished } = useMemoryGame(characters, pairs, players);
   // done は2まいずつ増えるので、1まいおきに取れば見つけた順の一覧になる
   const found = done.filter((_, i) => i % 2 === 0).map((i) => deck[i]);
@@ -95,11 +111,6 @@ function Game({ isPhoto, characters, pairs, players, onAgain, onBack }) {
         </span>
         <button className={styles.pill} onClick={onAgain} aria-label="もういちど">🔁</button>
       </div>
-      {isPhoto && (
-        <p className={styles.notice}>
-          📷 写真はこのブラウザ上だけで使います。アップロードも保存もしません。
-        </p>
-      )}
       <div className={styles.board}>
         {deck.map((c, i) => {
           const matched = done.includes(i);
