@@ -1,0 +1,11 @@
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Hiragino Maru Gothic ProN", "BIZ UDGothic", system-ui, sans-serif;
+  font-size: 18px;
+  color: #f3f7e9;
+  background: #0f2a33;
+}
+button { font-family: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+button:focus-visible, label:focus-within { outline: 3px solid #fff; outline-offset: 3px; }
